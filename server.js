@@ -15,7 +15,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-// Initial Seed Database
+// Initial Seed Database with Analytics & Doctor Messaging
 const initialDb = {
   patients: [
     { id: 1, name: 'Ananya Rao', age: 52, type: 'Type 2', sugar: 142, status: 'stable', contact: '+91 98xxxxx210', lastVisit: '2026-07-28', a1c: 6.8 },
@@ -47,10 +47,13 @@ const initialDb = {
     { id: 1, name: 'Morning Walk', duration: '30 min', cal: 150, type: 'Cardio', icon: '🚶', completed: true },
     { id: 2, name: 'Yoga / Stretching', duration: '20 min', cal: 80, type: 'Flexibility', icon: '🧘', completed: true },
     { id: 3, name: 'Cycling', duration: '25 min', cal: 200, type: 'Cardio', icon: '🚴', completed: false }
+  ],
+  messages: [
+    { id: 1, sender: 'Dr. Kavita Nair', text: 'Please make sure to log your fasting sugar before breakfast tomorrow.', time: '10:15 AM' },
+    { id: 2, sender: 'John Doe', text: 'Logged 118 mg/dL this morning.', time: '10:30 AM' }
   ]
 };
 
-// Load database from file or initialize
 function loadDatabase() {
   try {
     if (fs.existsSync(DB_FILE)) {
@@ -78,7 +81,6 @@ const server = http.createServer((req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
   const pathname = parsedUrl.pathname;
 
-  // Enable CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -92,6 +94,51 @@ const server = http.createServer((req, res) => {
   // --- REST API Endpoints ---
   if (pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
+
+    // System Health & Metrics Analytics Endpoint
+    if (pathname === '/api/analytics' && req.method === 'GET') {
+      const totalGlucose = db.sugarLog.reduce((acc, cur) => acc + cur.val, 0);
+      const avgGlucose = Math.round(totalGlucose / (db.sugarLog.length || 1));
+      const estimatedA1c = ((avgGlucose + 46.7) / 28.7).toFixed(1);
+      const activePatients = db.patients.length;
+      const totalMeds = db.medications.length;
+      const takenMeds = db.medications.filter(m => m.taken).length;
+      const medAdherencePct = Math.round((takenMeds / (totalMeds || 1)) * 100);
+
+      res.writeHead(200);
+      return res.end(JSON.stringify({
+        avgGlucose,
+        estimatedA1c,
+        activePatients,
+        medAdherencePct,
+        totalAppointments: db.appointments.length
+      }));
+    }
+
+    // Direct Doctor Messages Endpoint
+    if (pathname === '/api/messages' && req.method === 'GET') {
+      res.writeHead(200);
+      return res.end(JSON.stringify(db.messages || []));
+    }
+    if (pathname === '/api/messages' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => body += chunk);
+      req.on('end', () => {
+        const { sender, text } = JSON.parse(body || '{}');
+        const newMsg = {
+          id: Date.now(),
+          sender: sender || 'John Doe',
+          text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        db.messages = db.messages || [];
+        db.messages.push(newMsg);
+        saveDatabase(db);
+        res.writeHead(201);
+        res.end(JSON.stringify(newMsg));
+      });
+      return;
+    }
 
     // Patients
     if (pathname === '/api/patients' && req.method === 'GET') {
