@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DiabetesCare 360 - Complete Diabetes Management Platform for patients and healthcare providers">
+  <title>DiabetesCare 360 – Complete Management Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-heartbeat"></i></div>
+        <div class="logo-text">
+          <h1>DiabetesCare</h1>
+          <span>360 Platform</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">MAIN</div>
+        <a class="nav-item" data-page="home"><i class="fas fa-home"></i><span>Home</span></a>
+        <a class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+        <a class="nav-item" data-page="patients"><i class="fas fa-users"></i><span>Patients</span></a>
+        <div class="nav-section-title">TRACKING</div>
+        <a class="nav-item" data-page="blood-sugar"><i class="fas fa-tint"></i><span>Blood Sugar</span></a>
+        <a class="nav-item" data-page="medications"><i class="fas fa-pills"></i><span>Medications</span></a>
+        <a class="nav-item" data-page="appointments"><i class="fas fa-calendar-check"></i><span>Appointments</span></a>
+        <div class="nav-section-title">WELLNESS</div>
+        <a class="nav-item" data-page="diet-exercise"><i class="fas fa-utensils"></i><span>Diet & Exercise</span></a>
+        <a class="nav-item" data-page="reports"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+        <div class="nav-section-title">MORE</div>
+        <a class="nav-item" data-page="about"><i class="fas fa-info-circle"></i><span>About</span></a>
+        <a class="nav-item" data-page="contact"><i class="fas fa-envelope"></i><span>Contact</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="nav-item" data-page="login"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+      </div>
+    </aside>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" class="search-input" placeholder="Search patients, medications, reports...">
+      </div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+        <div class="notification-wrapper">
+          <button class="notification-bell"><i class="fas fa-bell"></i><span class="notification-count">3</span></button>
+          <div class="notification-dropdown">
+            <div class="notification-header"><h3>Notifications</h3><button class="mark-all-read">Mark all read</button></div>
+            <div class="notification-list"></div>
+          </div>
+        </div>
+        <div class="user-menu">
+          <div class="user-avatar"><span>JD</span></div>
+          <div class="user-info"><span class="user-name">John Doe</span><span class="user-role">Patient</span></div>
+          <i class="fas fa-chevron-down"></i>
+          <div class="user-dropdown">
+            <a href="#"><i class="fas fa-user"></i> Profile</a>
+            <a href="#"><i class="fas fa-cog"></i> Settings</a>
+            <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+            <hr>
+            <a href="#" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- HOME -->
+      <section class="page" id="page-home">
+        <div class="hero-section">
+          <div class="hero-content">
+            <div class="hero-badge">🏥 #1 Diabetes Management Platform</div>
+            <h1 class="hero-title">Take Control of Your <span class="gradient-text">Diabetes</span> Journey</h1>
+            <p class="hero-subtitle">DiabetesCare 360 provides comprehensive tools for monitoring blood sugar, managing medications, tracking diet & exercise, and connecting with your healthcare team — all in one place.</p>
+            <div class="hero-buttons">
+              <button class="btn btn-primary btn-lg" data-navigate="dashboard">Go to Dashboard <i class="fas fa-arrow-right"></i></button>
+              <button class="btn btn-secondary btn-lg" data-navigate="about">Learn More</button>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat"><span class="hero-stat-value" data-count="10000">0</span><span>+</span><span class="hero-stat-label">Active Patients</span></div>
+              <div class="hero-stat"><span class="hero-stat-value" data-count="98">0</span><span>%</span><span class="hero-stat-label">Satisfaction</span></div>
+              <div class="hero-stat"><span class="hero-stat-value" data-count="50">0</span><span>+</span><span class="hero-stat-label">Specialists</span></div>
+              <div class="hero-stat"><span class="hero-stat-value" data-count="24">0</span><span>/7</span><span class="hero-stat-label">Support</span></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-card floating">
+              <div class="hero-card-icon"><i class="fas fa-heartbeat"></i></div>
+              <div class="hero-card-text">Blood Sugar: 118 mg/dL</div>
+              <div class="hero-card-status badge badge-success">Normal</div>
+            </div>
+            <div class="hero-card floating" style="animation-delay:1s">
+              <div class="hero-card-icon" style="color:var(--accent)"><i class="fas fa-pills"></i></div>
+              <div class="hero-card-text">Metformin 500mg</div>
+              <div class="hero-card-status badge badge-info">Taken ✓</div>
+            </div>
+            <div class="hero-card floating" style="animation-delay:2s">
+              <div class="hero-card-icon" style="color:var(--secondary)"><i class="fas fa-calendar-check"></i></div>
+              <div class="hero-card-text">Dr. Chen - Aug 5</div>
+              <div class="hero-card-status badge badge-warning">Upcoming</div>
+            </div>
+          </div>
+        </div>
+        <div class="features-section">
+          <h2 class="section-title animate-on-scroll">Everything You Need in <span class="gradient-text">One Platform</span></h2>
+          <div class="features-grid">
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-tint"></i></div><h3>Blood Sugar Tracking</h3><p>Log and monitor your glucose levels with interactive charts and trend analysis.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-pills"></i></div><h3>Medication Management</h3><p>Never miss a dose with smart medication reminders and adherence reports.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-calendar-alt"></i></div><h3>Appointment Scheduling</h3><p>Book and manage appointments with your healthcare team seamlessly.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-utensils"></i></div><h3>Diet Planning</h3><p>Personalized meal plans designed for diabetes management with carb counting.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-running"></i></div><h3>Exercise Tracking</h3><p>Track your physical activity and understand its impact on blood sugar.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3>Health Reports</h3><p>Comprehensive health reports to share with your doctor and track progress.</p></div>
+          </div>
+        </div>
+        <div class="cta-section animate-on-scroll">
+          <h2>Ready to Take Control?</h2>
+          <p>Join thousands of patients managing their diabetes more effectively with DiabetesCare 360.</p>
+          <button class="btn btn-primary btn-lg" data-navigate="login">Get Started Free <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div><h1>Welcome back, <span class="gradient-text">John</span> 👋</h1><p class="page-subtitle">Here's your health overview for today, <span id="current-date"></span></p></div>
+          <div class="header-actions"><button class="btn btn-primary" id="quick-log-btn"><i class="fas fa-plus"></i> Quick Log</button></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#0066FF,#4D94FF)"><i class="fas fa-tint"></i></div><div class="stat-info"><span class="stat-value">126</span><span class="stat-unit">mg/dL</span><span class="stat-label">Avg Blood Sugar</span></div><div class="stat-trend trend-down"><i class="fas fa-arrow-down"></i> 3.2%</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#00C853,#69F0AE)"><i class="fas fa-chart-line"></i></div><div class="stat-info"><span class="stat-value">6.8</span><span class="stat-unit">%</span><span class="stat-label">HbA1c Level</span></div><div class="stat-trend trend-down"><i class="fas fa-arrow-down"></i> 0.3%</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#7C4DFF,#B388FF)"><i class="fas fa-pills"></i></div><div class="stat-info"><span class="stat-value">4/5</span><span class="stat-label">Medications Taken</span></div><div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> 92%</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#FF6D00,#FFAB40)"><i class="fas fa-calendar-check"></i></div><div class="stat-info"><span class="stat-value">Aug 5</span><span class="stat-label">Next Appointment</span></div><div class="stat-trend">Dr. Chen</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-area"></i> Blood Sugar Trend</h3><select class="period-select" id="bs-period"><option value="7">Last 7 Days</option><option value="14">Last 14 Days</option><option value="30">Last 30 Days</option></select></div><div class="chart-container"><canvas id="bloodSugarChart"></canvas></div></div>
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-bar"></i> A1C History</h3><span class="badge badge-success">On Track</span></div><div class="chart-container"><canvas id="a1cChart"></canvas></div></div>
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-pie"></i> Daily Activity</h3></div><div class="chart-container chart-container-sm"><canvas id="activityChart"></canvas></div></div>
+          <div class="card"><div class="card-header"><h3><i class="fas fa-bolt"></i> Quick Actions</h3></div><div class="quick-actions"><button class="quick-action-btn" data-navigate="blood-sugar"><i class="fas fa-tint"></i><span>Log Reading</span></button><button class="quick-action-btn" data-navigate="medications"><i class="fas fa-pills"></i><span>Medications</span></button><button class="quick-action-btn" data-navigate="appointments"><i class="fas fa-calendar-plus"></i><span>Book Appt</span></button><button class="quick-action-btn" data-navigate="reports"><i class="fas fa-file-medical"></i><span>Reports</span></button></div></div>
+        </div>
+        <div class="dashboard-bottom">
+          <div class="card"><div class="card-header"><h3><i class="fas fa-clock"></i> Recent Activity</h3><a href="#" class="view-all">View All</a></div>
+            <div class="timeline" id="activity-timeline">
+              <div class="timeline-item"><div class="timeline-dot" style="background:#00C853"></div><div class="timeline-content"><p><strong>Blood sugar logged:</strong> 118 mg/dL (Normal)</p><span class="timeline-time">Today, 8:30 AM</span></div></div>
+              <div class="timeline-item"><div class="timeline-dot" style="background:#0066FF"></div><div class="timeline-content"><p><strong>Medication taken:</strong> Metformin 500mg</p><span class="timeline-time">Today, 8:00 AM</span></div></div>
+              <div class="timeline-item"><div class="timeline-dot" style="background:#7C4DFF"></div><div class="timeline-content"><p><strong>Exercise completed:</strong> 30 min morning walk</p><span class="timeline-time">Today, 7:00 AM</span></div></div>
+              <div class="timeline-item"><div class="timeline-dot" style="background:#FF6D00"></div><div class="timeline-content"><p><strong>Appointment confirmed:</strong> Dr. Emily Chen - Aug 5</p><span class="timeline-time">Yesterday, 4:15 PM</span></div></div>
+              <div class="timeline-item"><div class="timeline-dot" style="background:#E91E63"></div><div class="timeline-content"><p><strong>Blood sugar alert:</strong> Post-lunch 195 mg/dL (High)</p><span class="timeline-time">Yesterday, 1:30 PM</span></div></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><h3><i class="fas fa-calendar"></i> Upcoming Appointments</h3><a href="#" class="view-all" data-navigate="appointments">View All</a></div><div class="upcoming-list" id="upcoming-appointments"></div></div>
+        </div>
+      </section>
+
+      <!-- PATIENTS -->
+      <section class="page" id="page-patients">
+        <div class="page-header">
+          <div><h1><i class="fas fa-users"></i> Patient Management</h1><p class="page-subtitle">Monitor and manage all your patients in one place</p></div>
+          <div class="header-actions">
+            <div class="view-toggle"><button class="btn btn-icon active" id="grid-view-btn" title="Grid View"><i class="fas fa-th-large"></i></button><button class="btn btn-icon" id="table-view-btn" title="Table View"><i class="fas fa-list"></i></button></div>
+            <button class="btn btn-primary" id="add-patient-btn"><i class="fas fa-plus"></i> Add Patient</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="search-box"><i class="fas fa-search"></i><input type="text" class="form-input" id="patient-search" placeholder="Search patients..."></div>
+          <select class="form-select" id="type-filter"><option value="">All Types</option><option value="Type 1">Type 1</option><option value="Type 2">Type 2</option><option value="Gestational">Gestational</option></select>
+          <select class="form-select" id="status-filter"><option value="">All Status</option><option value="stable">Stable</option><option value="attention">Needs Attention</option><option value="critical">Critical</option><option value="monitoring">Monitoring</option></select>
+        </div>
+        <div class="patients-grid" id="patients-grid"></div>
+        <div class="patients-table-container" id="patients-table" style="display:none"><table class="data-table"><thead><tr><th>Patient</th><th>Age</th><th>Type</th><th>Status</th><th>Last Visit</th><th>A1C</th><th>Doctor</th><th>Actions</th></tr></thead><tbody id="patients-table-body"></tbody></table></div>
+      </section>
+
+      <!-- BLOOD SUGAR -->
+      <section class="page" id="page-blood-sugar">
+        <div class="page-header">
+          <div><h1><i class="fas fa-tint"></i> Blood Sugar Tracking</h1><p class="page-subtitle">Monitor your glucose levels and identify trends</p></div>
+          <div class="header-actions"><button class="btn btn-primary" id="add-reading-btn"><i class="fas fa-plus"></i> Add Reading</button></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#0066FF,#4D94FF)"><i class="fas fa-tachometer-alt"></i></div><div class="stat-info"><span class="stat-value" id="avg-glucose">126</span><span class="stat-unit">mg/dL</span><span class="stat-label">Average Glucose</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#E91E63,#FF5252)"><i class="fas fa-arrow-up"></i></div><div class="stat-info"><span class="stat-value" id="high-glucose">198</span><span class="stat-unit">mg/dL</span><span class="stat-label">Highest Reading</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#FF6D00,#FFAB40)"><i class="fas fa-arrow-down"></i></div><div class="stat-info"><span class="stat-value" id="low-glucose">72</span><span class="stat-unit">mg/dL</span><span class="stat-label">Lowest Reading</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#00C853,#69F0AE)"><i class="fas fa-bullseye"></i></div><div class="stat-info"><span class="stat-value" id="in-range">78</span><span class="stat-unit">%</span><span class="stat-label">Time in Range</span></div></div>
+        </div>
+        <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-line"></i> Glucose Trend</h3><select class="period-select" id="glucose-period"><option value="7">Last 7 Days</option><option value="14">Last 14 Days</option><option value="30" selected>Last 30 Days</option></select></div><div class="chart-container chart-container-lg"><canvas id="glucoseTrendChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><h3><i class="fas fa-list"></i> Recent Readings</h3></div><div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Value (mg/dL)</th><th>Status</th><th>Notes</th></tr></thead><tbody id="readings-table-body"></tbody></table></div></div>
+      </section>
+
+      <!-- MEDICATIONS -->
+      <section class="page" id="page-medications">
+        <div class="page-header">
+          <div><h1><i class="fas fa-pills"></i> Medication Reminders</h1><p class="page-subtitle">Manage your medications and never miss a dose</p></div>
+          <div class="header-actions"><button class="btn btn-primary" id="add-medication-btn"><i class="fas fa-plus"></i> Add Medication</button></div>
+        </div>
+        <div class="medication-summary">
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#00C853,#69F0AE)"><i class="fas fa-check-circle"></i></div><div class="stat-info"><span class="stat-value">4/5</span><span class="stat-label">Taken Today</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#0066FF,#4D94FF)"><i class="fas fa-percentage"></i></div><div class="stat-info"><span class="stat-value">92%</span><span class="stat-label">Weekly Adherence</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#7C4DFF,#B388FF)"><i class="fas fa-clock"></i></div><div class="stat-info"><span class="stat-value" id="next-dose-time">--:--</span><span class="stat-label">Next Dose</span></div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card medication-list-card"><div class="card-header"><h3>Today's Medications</h3></div><div class="medication-list" id="medication-list"></div></div>
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-pie"></i> Adherence This Week</h3></div><div class="chart-container chart-container-sm"><canvas id="medicationAdherenceChart"></canvas></div></div>
+        </div>
+      </section>
+
+      <!-- APPOINTMENTS -->
+      <section class="page" id="page-appointments">
+        <div class="page-header">
+          <div><h1><i class="fas fa-calendar-check"></i> Appointments</h1><p class="page-subtitle">Manage your healthcare appointments</p></div>
+          <div class="header-actions"><button class="btn btn-primary" id="book-appointment-btn"><i class="fas fa-plus"></i> Book Appointment</button></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card"><div class="card-header"><h3><i class="fas fa-calendar"></i> Calendar</h3><div class="calendar-nav"><button class="btn btn-icon" id="prev-month"><i class="fas fa-chevron-left"></i></button><span id="calendar-month-year">August 2026</span><button class="btn btn-icon" id="next-month"><i class="fas fa-chevron-right"></i></button></div></div><div class="calendar-grid" id="calendar-grid"></div></div>
+          <div class="card"><div class="card-header"><h3><i class="fas fa-list"></i> Upcoming Appointments</h3></div><div class="appointment-list" id="appointment-list"></div></div>
+        </div>
+      </section>
+
+      <!-- DIET & EXERCISE -->
+      <section class="page" id="page-diet-exercise">
+        <div class="page-header"><div><h1><i class="fas fa-utensils"></i> Diet & Exercise Plans</h1><p class="page-subtitle">Track your nutrition and physical activity</p></div></div>
+        <div class="tab-bar">
+          <button class="tab-item active" data-tab="diet"><i class="fas fa-utensils"></i> Diet Plan</button>
+          <button class="tab-item" data-tab="exercise"><i class="fas fa-running"></i> Exercise</button>
+        </div>
+        <div class="tab-content active" id="tab-diet">
+          <div class="nutrition-overview">
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">1,880</span><span class="stat-unit">kcal</span><span class="stat-label">Total Calories</span></div><div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div></div>
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">162g</span><span class="stat-label">Carbs (45%)</span></div><div class="progress-bar progress-carbs"><div class="progress-fill" style="width:45%"></div></div></div>
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">122g</span><span class="stat-label">Protein (30%)</span></div><div class="progress-bar progress-protein"><div class="progress-fill" style="width:30%"></div></div></div>
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">72g</span><span class="stat-label">Fat (25%)</span></div><div class="progress-bar progress-fat"><div class="progress-fill" style="width:25%"></div></div></div>
+          </div>
+          <div class="dashboard-grid">
+            <div class="card"><div class="card-header"><h3>🍽️ Today's Meal Plan</h3></div><div class="meal-plan-list" id="meal-plan-list"></div></div>
+            <div class="card"><div class="card-header"><h3><i class="fas fa-chart-pie"></i> Nutrition Breakdown</h3></div><div class="chart-container chart-container-sm"><canvas id="nutritionChart"></canvas></div>
+              <div class="water-intake"><h4>💧 Water Intake</h4><div class="water-glasses" id="water-glasses"></div><p class="water-count"><span id="water-count">0</span> / 8 glasses</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-content" id="tab-exercise">
+          <div class="nutrition-overview">
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">95</span><span class="stat-unit">min</span><span class="stat-label">Total Duration</span></div></div>
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">550</span><span class="stat-unit">kcal</span><span class="stat-label">Calories Burned</span></div></div>
+            <div class="stat-card"><div class="stat-info"><span class="stat-value">2/4</span><span class="stat-label">Completed</span></div></div>
+          </div>
+          <div class="dashboard-grid">
+            <div class="card"><div class="card-header"><h3>🏋️ Today's Exercises</h3></div><div class="exercise-list" id="exercise-list"></div></div>
+            <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-bar"></i> Weekly Activity</h3></div><div class="chart-container"><canvas id="exerciseChart"></canvas></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page" id="page-reports">
+        <div class="page-header">
+          <div><h1><i class="fas fa-chart-bar"></i> Health Reports</h1><p class="page-subtitle">Comprehensive health analytics and insights</p></div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="export-pdf-btn"><i class="fas fa-file-pdf"></i> Export PDF</button>
+            <button class="btn btn-secondary" id="export-csv-btn"><i class="fas fa-file-csv"></i> Export CSV</button>
+            <button class="btn btn-icon" id="print-report-btn" title="Print"><i class="fas fa-print"></i></button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#0066FF,#4D94FF)"><i class="fas fa-tachometer-alt"></i></div><div class="stat-info"><span class="stat-value">126</span><span class="stat-unit">mg/dL</span><span class="stat-label">Avg Glucose</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#00C853,#69F0AE)"><i class="fas fa-percentage"></i></div><div class="stat-info"><span class="stat-value">6.8</span><span class="stat-unit">%</span><span class="stat-label">Estimated A1C</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#7C4DFF,#B388FF)"><i class="fas fa-bullseye"></i></div><div class="stat-info"><span class="stat-value">78</span><span class="stat-unit">%</span><span class="stat-label">Time in Range</span></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#FF6D00,#FFAB40)"><i class="fas fa-pills"></i></div><div class="stat-info"><span class="stat-value">92</span><span class="stat-unit">%</span><span class="stat-label">Med Adherence</span></div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-line"></i> Glucose Trend (30 Days)</h3></div><div class="chart-container"><canvas id="reportGlucoseChart"></canvas></div></div>
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-bar"></i> A1C History</h3></div><div class="chart-container"><canvas id="reportA1cChart"></canvas></div></div>
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-chart-pie"></i> Medication Adherence</h3></div><div class="chart-container chart-container-sm"><canvas id="reportMedicationChart"></canvas></div></div>
+          <div class="chart-card"><div class="card-header"><h3><i class="fas fa-running"></i> Activity Trends</h3></div><div class="chart-container"><canvas id="reportActivityChart"></canvas></div></div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="page" id="page-about">
+        <div class="about-hero"><h1 class="animate-on-scroll">About <span class="gradient-text">DiabetesCare 360</span></h1><p class="animate-on-scroll">Empowering patients and healthcare providers with cutting-edge diabetes management technology since 2020.</p></div>
+        <div class="about-mission card animate-on-scroll"><h2><i class="fas fa-bullseye"></i> Our Mission</h2><p>To revolutionize diabetes care by providing an integrated, intelligent platform that empowers patients to take control of their health while enabling healthcare providers to deliver more personalized and effective care.</p></div>
+        <div class="values-section">
+          <h2 class="section-title animate-on-scroll">Our Values</h2>
+          <div class="features-grid">
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-heart"></i></div><h3>Patient First</h3><p>Every decision starts with how it will improve patient outcomes.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><h3>Data Security</h3><p>HIPAA-compliant with end-to-end encryption for your health data.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-lightbulb"></i></div><h3>Innovation</h3><p>Continuously evolving with AI-powered insights and latest research.</p></div>
+            <div class="feature-card animate-on-scroll"><div class="feature-icon"><i class="fas fa-hands-helping"></i></div><h3>Accessibility</h3><p>Making world-class diabetes management accessible to everyone.</p></div>
+          </div>
+        </div>
+        <div class="team-section">
+          <h2 class="section-title animate-on-scroll">Our Team</h2>
+          <div class="team-grid">
+            <div class="team-card animate-on-scroll"><div class="team-avatar"><span>EC</span></div><h3>Dr. Emily Chen</h3><p class="team-role">Chief Medical Officer</p><p>Endocrinologist with 15+ years of experience.</p></div>
+            <div class="team-card animate-on-scroll"><div class="team-avatar" style="background:linear-gradient(135deg,#00C853,#69F0AE)"><span>JW</span></div><h3>Dr. James Wilson</h3><p class="team-role">Head of Research</p><p>Leading researcher in digital health & AI.</p></div>
+            <div class="team-card animate-on-scroll"><div class="team-avatar" style="background:linear-gradient(135deg,#7C4DFF,#B388FF)"><span>SA</span></div><h3>Dr. Sarah Ahmed</h3><p class="team-role">Clinical Director</p><p>Specialist in personalized treatment plans.</p></div>
+            <div class="team-card animate-on-scroll"><div class="team-avatar" style="background:linear-gradient(135deg,#FF6D00,#FFAB40)"><span>LP</span></div><h3>Lisa Park</h3><p class="team-role">Head of Technology</p><p>Expert in healthcare platforms & analytics.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="page" id="page-contact">
+        <div class="page-header"><div><h1><i class="fas fa-envelope"></i> Contact Us</h1><p class="page-subtitle">Get in touch with our team</p></div></div>
+        <div class="contact-grid">
+          <div class="card">
+            <h3>Send us a Message</h3>
+            <form class="contact-form" id="contact-form">
+              <div class="form-group"><label for="contact-name">Full Name *</label><input type="text" class="form-input" id="contact-name" placeholder="John Doe" required><span class="form-error" id="name-error"></span></div>
+              <div class="form-group"><label for="contact-email">Email Address *</label><input type="email" class="form-input" id="contact-email" placeholder="john@example.com" required><span class="form-error" id="email-error"></span></div>
+              <div class="form-group"><label for="contact-subject">Subject</label><select class="form-select" id="contact-subject"><option value="">Select a subject</option><option value="general">General Inquiry</option><option value="support">Technical Support</option><option value="billing">Billing Question</option><option value="partnership">Partnership</option><option value="feedback">Feedback</option></select></div>
+              <div class="form-group"><label for="contact-message">Message *</label><textarea class="form-textarea" id="contact-message" rows="5" placeholder="How can we help you?" required></textarea><span class="form-error" id="message-error"></span></div>
+              <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> Send Message</button>
+            </form>
+          </div>
+          <div class="contact-info">
+            <div class="contact-info-card card"><div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div><h4>Visit Us</h4><p>123 Healthcare Avenue<br>Medical District, CA 90210</p></div>
+            <div class="contact-info-card card"><div class="contact-icon"><i class="fas fa-phone"></i></div><h4>Call Us</h4><p>(555) 123-4567<br>Mon-Fri: 8AM - 6PM</p></div>
+            <div class="contact-info-card card"><div class="contact-icon"><i class="fas fa-envelope"></i></div><h4>Email Us</h4><p>support@diabetescare360.com<br>info@diabetescare360.com</p></div>
+            <div class="contact-info-card card"><div class="contact-icon"><i class="fas fa-clock"></i></div><h4>Hours</h4><p>Monday - Friday: 8AM - 6PM<br>24/7 Emergency Support</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGIN -->
+      <section class="page" id="page-login">
+        <div class="login-bg">
+          <div class="login-shape login-shape-1"></div>
+          <div class="login-shape login-shape-2"></div>
+          <div class="login-shape login-shape-3"></div>
+          <div class="login-shape login-shape-4"></div>
+        </div>
+        <div class="login-container">
+          <div class="login-card glass-card">
+            <div class="login-logo"><div class="logo-icon"><i class="fas fa-heartbeat"></i></div><h2>DiabetesCare <span class="gradient-text">360</span></h2><p>Sign in to your account</p></div>
+            <form class="login-form" id="login-form">
+              <div class="form-group"><label for="login-email">Email</label><div class="input-icon"><i class="fas fa-envelope"></i><input type="email" class="form-input" id="login-email" placeholder="demo@diabetescare.com" required></div></div>
+              <div class="form-group"><label for="login-password">Password</label><div class="input-icon"><i class="fas fa-lock"></i><input type="password" class="form-input" id="login-password" placeholder="demo123" required><button type="button" class="password-toggle"><i class="fas fa-eye"></i></button></div></div>
+              <div class="form-options"><label class="checkbox-label"><input type="checkbox" checked> Remember me</label><a href="#" class="forgot-link">Forgot Password?</a></div>
+              <button type="submit" class="btn btn-primary btn-lg btn-full"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+            </form>
+            <div class="login-divider"><span>or continue with</span></div>
+            <div class="social-login"><button class="btn btn-social btn-google"><i class="fab fa-google"></i> Google</button><button class="btn btn-social btn-apple"><i class="fab fa-apple"></i> Apple</button></div>
+            <p class="login-footer">Don't have an account? <a href="#" class="signup-link">Sign Up</a></p>
+            <div class="demo-hint"><i class="fas fa-info-circle"></i> Demo: demo@diabetescare.com / demo123</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <div class="modal-header"><h3 id="modal-title"></h3><button class="modal-close" id="modal-close"><i class="fas fa-times"></i></button></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+  <div class="toast-container" id="toast-container"></div>
+</body>
+</html>

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiabetesCare 360 – Complete Management Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --blue:#1d6fe0; --blue-dark:#134fa3; --green:#12b76a; --green-dark:#0a8a52;
+  --bg:#f4f8fb; --card:#ffffff; --text:#0f2137; --sub:#5a7184; --border:#dfe9f2;
+  --shadow:0 4px 18px rgba(15,33,55,.06);
+  --radius:14px;
+}
+[data-theme="dark"]{
+  --bg:#0b1723; --card:#101f2e; --text:#eaf2f9; --sub:#8ba2b6; --border:#1c3247;
+  --shadow:0 4px 18px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); transition:background .3s,color .3s;}
+a{text-decoration:none; color:inherit;}
+button{font-family:inherit; cursor:pointer;}
+
+/* ---- Top bar ---- */
+header{position:sticky; top:0; z-index:100; background:var(--card); border-bottom:1px solid var(--border); box-shadow:var(--shadow);}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; max-width:1300px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px;}
+.brand .dot{width:12px;height:12px;border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--green));}
+nav{display:flex; gap:4px; flex-wrap:wrap;}
+nav button{background:none; border:none; padding:9px 14px; border-radius:8px; color:var(--sub); font-size:14px; font-weight:600; transition:.2s;}
+nav button:hover{background:var(--bg); color:var(--blue);}
+nav button.active{background:linear-gradient(135deg,var(--blue),var(--green)); color:#fff;}
+.actions{display:flex; align-items:center; gap:10px;}
+.icon-btn{width:38px;height:38px; border-radius:50%; border:1px solid var(--border); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:16px; position:relative;}
+.badge{position:absolute; top:-4px; right:-4px; background:#e34141; color:#fff; font-size:10px; padding:1px 5px; border-radius:10px;}
+.hamburger{display:none; font-size:22px; background:none; border:none; color:var(--text);}
+#navMenu{display:flex;}
+
+/* ---- Layout ---- */
+main{max-width:1300px; margin:0 auto; padding:28px 24px 60px;}
+.page{display:none; animation:fadeUp .45s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+.hero{background:linear-gradient(120deg,var(--blue),var(--green-dark)); color:#fff; border-radius:20px; padding:48px; display:flex; justify-content:space-between; align-items:center; gap:30px; flex-wrap:wrap;}
+.hero h1{font-size:clamp(26px,4vw,38px); margin-bottom:12px;}
+.hero p{opacity:.92; max-width:520px; line-height:1.6;}
+.hero .cta{margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;}
+.btn{padding:12px 22px; border-radius:10px; border:none; font-weight:600; font-size:14px; transition:.2s;}
+.btn-primary{background:#fff; color:var(--blue-dark);}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-outline{background:transparent; border:1.5px solid rgba(255,255,255,.7); color:#fff;}
+.btn-outline:hover{background:rgba(255,255,255,.15);}
+.hero-stat{background:rgba(255,255,255,.15); border-radius:14px; padding:18px 22px; text-align:center; backdrop-filter:blur(4px);}
+.hero-stat b{display:block; font-size:26px;}
+.hero-stats{display:flex; gap:14px; flex-wrap:wrap;}
+
+.section-title{font-size:22px; margin:36px 0 16px; display:flex; align-items:center; gap:10px;}
+.grid{display:grid; gap:18px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:2fr 1fr;}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr);} .grid-3{grid-template-columns:1fr 1fr;} .grid-2{grid-template-columns:1fr;}}
+@media(max-width:560px){.grid-4{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+
+.card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); transition:transform .2s, box-shadow .2s;}
+.card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(15,33,55,.1);}
+.stat-card{display:flex; flex-direction:column; gap:6px;}
+.stat-card .icon{font-size:22px;}
+.stat-card .val{font-size:26px; font-weight:700;}
+.stat-card .label{color:var(--sub); font-size:13px;}
+.stat-card .trend{font-size:12px; font-weight:600;}
+.up{color:var(--green-dark);} .down{color:#d94848;}
+
+table{width:100%; border-collapse:collapse; font-size:14px;}
+th,td{padding:11px 10px; text-align:left; border-bottom:1px solid var(--border);}
+th{color:var(--sub); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em;}
+tr:hover td{background:var(--bg);}
+.pill{padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600;}
+.pill.green{background:rgba(18,183,106,.15); color:var(--green-dark);}
+.pill.amber{background:rgba(240,168,20,.15); color:#b5810f;}
+.pill.red{background:rgba(220,60,60,.15); color:#c23a3a;}
+
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr;}}
+label{font-size:13px; font-weight:600; color:var(--sub); display:block; margin-bottom:6px;}
+input,select,textarea{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue); outline-offset:1px;}
+
+.tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+.tab-btn{padding:9px 16px; border-radius:9px; border:1px solid var(--border); background:var(--card); font-size:13px; font-weight:600; color:var(--sub);}
+.tab-btn.active{background:var(--blue); color:#fff; border-color:var(--blue);}
+
+.med-card{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.med-left{display:flex; gap:12px; align-items:center;}
+.med-dot{width:10px;height:10px;border-radius:50%;}
+.toggle{width:44px; height:24px; background:var(--border); border-radius:20px; position:relative; border:none;}
+.toggle .knob{width:18px; height:18px; background:#fff; border-radius:50%; position:absolute; top:3px; left:3px; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.toggle.on{background:var(--green);}
+.toggle.on .knob{left:23px;}
+
+.chart-wrap{position:relative; height:260px;}
+
+footer{background:var(--card); border-top:1px solid var(--border); padding:26px 24px; text-align:center; color:var(--sub); font-size:13px; margin-top:40px;}
+
+/* toast */
+#toastBox{position:fixed; bottom:22px; right:22px; display:flex; flex-direction:column; gap:10px; z-index:999;}
+.toast{background:var(--card); border-left:4px solid var(--green); border-radius:10px; padding:12px 16px; box-shadow:var(--shadow); font-size:13px; min-width:230px; animation:slideIn .3s ease;}
+@keyframes slideIn{from{transform:translateX(30px); opacity:0;} to{transform:translateX(0); opacity:1;}}
+
+.login-wrap{max-width:400px; margin:20px auto; text-align:center;}
+.login-wrap .card{text-align:left;}
+
+/* custom styles for modal, interactive log panel, alerts, export, new features */
+.modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.25); display: none; z-index: 1000;
+  width: 90%; max-width: 500px; padding: 24px; animation: modalAnim 0.3s ease;
+}
+@keyframes modalAnim{from{opacity:0; transform:translate(-50%, -45%);} to{opacity:1; transform:translate(-50%, -50%);}}
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); display: none; z-index: 999;
+}
+.close-modal {
+  position: absolute; top: 12px; right: 16px; font-size: 20px; background: none; border: none; color: var(--sub);
+}
+.insight-alert {
+  padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+}
+.insight-alert.warning { background: rgba(224, 161, 29, 0.15); color: #b5810f; border-left: 4px solid #e0a11d; }
+.insight-alert.info { background: rgba(29, 111, 224, 0.15); color: var(--blue-dark); border-left: 4px solid var(--blue); }
+
+@media(max-width:860px){
+  #navMenu{display:none; position:absolute; top:64px; left:0; right:0; background:var(--card); flex-direction:column; padding:12px; border-bottom:1px solid var(--border);}
+  #navMenu.open{display:flex;}
+  .hamburger{display:block;}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> DiabetesCare 360</div>
+    <div id="navMenu"></div>
+    <div class="actions">
+      <button class="icon-btn" id="notifBtn">🔔<span class="badge" id="notifCount">3</span></button>
+      <button class="icon-btn" id="themeBtn">🌙</button>
+      <button class="hamburger" id="hamburger">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>© 2026 DiabetesCare 360 · Interactive Frontend Showcase · All data is dynamic and interactive</footer>
+<div id="toastBox"></div>
+
+<!-- Modal elements for dynamic creation/management -->
+<div class="modal-overlay" id="modalOverlay"></div>
+<div class="modal" id="customModal">
+  <button class="close-modal" onclick="closeModal()">×</button>
+  <h3 id="modalTitle" style="margin-bottom: 16px;">Add Patient</h3>
+  <div id="modalBody"></div>
+</div>
+
+<script>
+/* ---------------- Data Store (Active & Modifiable) ---------------- */
+const patients = [
+  {name:"Ananya Rao", age:52, type:"Type 2", sugar:142, status:"Stable", contact:"+91 98xxxxx210"},
+  {name:"Rakesh Mehta", age:61, type:"Type 2", sugar:198, status:"High Risk", contact:"+91 98xxxxx884"},
+  {name:"Sara Iqbal", age:34, type:"Type 1", sugar:110, status:"Stable", contact:"+91 90xxxxx112"},
+  {name:"Devraj Singh", age:47, type:"Type 2", sugar:165, status:"Watch", contact:"+91 91xxxxx773"},
+  {name:"Meera Joshi", age:29, type:"Type 1", sugar:96, status:"Stable", contact:"+91 99xxxxx045"},
+];
+const meds = [
+  {name:"Metformin 500mg", time:"8:00 AM", color:"#1d6fe0", on:true},
+  {name:"Insulin Glargine", time:"9:00 PM", color:"#12b76a", on:true},
+  {name:"Glimepiride 2mg", time:"1:00 PM", color:"#e0a11d", on:false},
+];
+const appts = [
+  {doc:"Dr. Kavita Nair · Endocrinologist", date:"2026-08-04", time:"10:30 AM", type:"Follow-up"},
+  {doc:"Dr. Sameer Patel · Ophthalmologist", date:"2026-08-09", time:"03:00 PM", type:"Eye Screening"},
+  {doc:"Dietitian · Neha Kulkarni", date:"2026-08-14", time:"11:00 AM", type:"Diet Review"},
+];
+const sugarLog = [
+  {d:"Mon",v:118},{d:"Tue",v:132},{d:"Wed",v:105},{d:"Thu",v:150},{d:"Fri",v:128},{d:"Sat",v:112},{d:"Sun",v:121}
+];
+const exerciseLog = [
+  {name:"Morning Walk", type:"Cardio", duration:"30 min", status:"Completed", cal:150},
+  {name:"Stretching Routine", type:"Flexibility", duration:"10 min", status:"Completed", cal:40},
+  {name:"Resistance Band Exercises", type:"Strength", duration:"15 min", status:"Pending", cal:90}
+];
+const notifications = [
+  {id:1, text:"Rakesh Mehta's blood sugar is 198 mg/dL (High Risk).", read:false},
+  {id:2, text:"Upcoming appointment with Dr. Kavita Nair tomorrow at 10:30 AM.", read:false},
+  {id:3, text:"Medication reminder: Take Insulin Glargine at 9:00 PM.", read:false}
+];
+
+/* ---------------- Navigation / Routing ---------------- */
+const pages = ["home","dashboard","patients","sugar","medications","appointments","diet","reports","about","contact","login"];
+const labels = {home:"Home",dashboard:"Dashboard",patients:"Patients",sugar:"Sugar Tracking",medications:"Medications",appointments:"Appointments",diet:"Diet & Exercise",reports:"Reports",about:"About",contact:"Contact",login:"Login"};
+
+function buildNav(){
+  const nav = document.getElementById('navMenu');
+  nav.innerHTML = pages.map(p=>`<button data-page="${p}">${labels[p]}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ goTo(b.dataset.page); document.getElementById('navMenu').classList.remove('open'); }));
+}
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+page);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('#navMenu button').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='dashboard') setTimeout(renderDashCharts,50);
+  if(page==='sugar') setTimeout(renderSugarChart,50);
+  if(page==='reports') setTimeout(renderReportCharts,50);
+}
+
+/* ---------------- Modal Management ---------------- */
+function openModal(title, bodyHTML){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHTML;
+  document.getElementById('modalOverlay').style.display = 'block';
+  document.getElementById('customModal').style.display = 'block';
+}
+function closeModal(){
+  document.getElementById('modalOverlay').style.display = 'none';
+  document.getElementById('customModal').style.display = 'none';
+}
+
+/* ---------------- Page HTML Builder ---------------- */
+function pageWrap(id, html){ return `<section class="page" id="page-${id}">${html}</section>`; }
+
+function renderPages(){
+  const main = document.getElementById('main');
+  let html = '';
+
+  // HOME
+  html += pageWrap('home', `
+    <div class="hero">
+      <div>
+        <h1>Complete Diabetes Care, in One Platform.</h1>
+        <p>Track blood sugar, manage medications, plan appointments and coordinate patient care — all from a single, connected dashboard built for clinics and caregivers.</p>
+        <div class="cta">
+          <button class="btn btn-primary" onclick="goTo('dashboard')">Go to Dashboard</button>
+          <button class="btn btn-outline" onclick="goTo('login')">Login</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>${patients.length}</b>Patients Managed</div>
+        <div class="hero-stat"><b>96.4%</b>Med Adherence</div>
+        <div class="hero-stat"><b>24/7</b>Monitoring</div>
+      </div>
+    </div>
+    <div class="section-title">Why teams choose DiabetesCare 360</div>
+    <div class="grid grid-3">
+      <div class="card"><div class="icon">📊</div><h3>Real-time Tracking</h3><p style="color:var(--sub);margin-top:6px;">Live blood sugar trends with instant alerts on abnormal readings.</p></div>
+      <div class="card"><div class="icon">💊</div><h3>Medication Reminders</h3><p style="color:var(--sub);margin-top:6px;">Never miss a dose with smart, scheduled notifications.</p></div>
+      <div class="card"><div class="icon">🩺</div><h3>Care Coordination</h3><p style="color:var(--sub);margin-top:6px;">Appointments, diet plans and reports in one connected view.</p></div>
+    </div>
+  `);
+
+  // DASHBOARD
+  html += pageWrap('dashboard', `
+    <h1>Dashboard</h1>
+    <div class="insight-alert warning" id="dashAlert">
+      <span>⚠️ <b>High Glucose Alert:</b> Rakesh Mehta's latest sugar reading was 198 mg/dL. Clinic intervention advised.</span>
+    </div>
+    <div class="grid grid-4" style="margin-top:18px;">
+      <div class="card stat-card"><div class="icon">🩸</div><div class="val" id="dashAvgSugar">128 mg/dL</div><div class="label">Avg. Blood Sugar (7d)</div><div class="trend down">▼ 4% vs last week</div></div>
+      <div class="card stat-card"><div class="icon">💊</div><div class="val">96%</div><div class="label">Medication Adherence</div><div class="trend up">▲ 2% vs last week</div></div>
+      <div class="card stat-card"><div class="icon">👥</div><div class="val" id="dashPatientCount">${patients.length}</div><div class="label">Active Patients</div><div class="trend up">▲ 1 new</div></div>
+      <div class="card stat-card"><div class="icon">📅</div><div class="val" id="dashNextAppt">${appts.length}</div><div class="label">Upcoming Appointments</div><div class="trend up" id="dashApptLabel">Next: Aug 4</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card"><h3>Weekly Blood Sugar Trend</h3><div class="chart-wrap"><canvas id="dashLineChart"></canvas></div></div>
+      <div class="card"><h3>Patient Status Split</h3><div class="chart-wrap"><canvas id="dashDoughnut"></canvas></div></div>
+    </div>
+  `);
+
+  // PATIENTS
+  html += pageWrap('patients', `
+    <h1>Patient Management</h1>
+    <div class="card" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <input style="max-width:280px;" placeholder="Search patients..." id="patientSearch">
+        <button class="btn btn-primary" onclick="showAddPatientModal()">+ Add Patient</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="patientTable">
+          <thead><tr><th>Name</th><th>Age</th><th>Type</th><th>Sugar (mg/dL)</th><th>Status</th><th>Contact</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  `);
+
+  // SUGAR TRACKING
+  html += pageWrap('sugar', `
+    <h1>Blood Sugar Tracking</h1>
+    <div class="grid grid-2" style="margin-top:18px;">
+      <div class="card"><h3>7-Day Trend</h3><div class="chart-wrap"><canvas id="sugarChart"></canvas></div></div>
+      <div class="card">
+        <h3>Log New Reading</h3>
+        <div style="margin-top:14px;">
+          <label>Reading (mg/dL)</label><input type="number" id="sugarInput" placeholder="e.g. 130">
+          <label style="margin-top:12px;">Time of Reading</label>
+          <select id="sugarTimeType"><option>Fasting</option><option>Post-meal</option><option>Random</option></select>
+          <button class="btn btn-primary" style="margin-top:14px;width:100%;" onclick="logSugar()">Save Reading</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  // MEDICATIONS
+  html += pageWrap('medications', `
+    <h1>Medication Reminders</h1>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;">
+      <h3>Schedule list</h3>
+      <button class="btn btn-primary" onclick="showAddMedModal()">+ Add Medication</button>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;gap:14px;" id="medList"></div>
+  `);
+
+  // APPOINTMENTS
+  html += pageWrap('appointments', `
+    <h1>Appointments</h1>
+    <div class="grid grid-2" style="margin-top:18px;">
+      <div class="card">
+        <h3>Upcoming Appointments</h3>
+        <div id="apptList" style="margin-top:12px;display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+      <div class="card">
+        <h3>Book New Appointment</h3>
+        <div class="form-grid" style="margin-top:14px;">
+          <div>
+            <label>Doctor/Specialist</label>
+            <select id="apptDoc">
+              <option>Dr. Kavita Nair · Endocrinologist</option>
+              <option>Dr. Sameer Patel · Ophthalmologist</option>
+              <option>Dietitian · Neha Kulkarni</option>
+            </select>
+          </div>
+          <div><label>Date</label><input type="date" id="apptDate"></div>
+          <div><label>Time</label><input type="time" id="apptTime"></div>
+          <div><label>Type / Reason</label><input placeholder="Follow-up, checkup..." id="apptType"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="bookAppt()">Confirm Booking</button>
+      </div>
+    </div>
+  `);
+
+  // DIET
+  html += pageWrap('diet', `
+    <h1>Diet & Exercise Plans</h1>
+    <div class="tabs" style="margin-top:18px;">
+      <button class="tab-btn active" data-tab="diet">🥗 Diet Plan</button>
+      <button class="tab-btn" data-tab="exercise">🏃 Exercise Plan</button>
+    </div>
+    <div class="grid grid-3" id="dietPanel"></div>
+    <div class="grid" id="exercisePanel" style="display:none;grid-template-columns:1fr;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3>Today's Activities</h3>
+          <button class="btn btn-primary" onclick="showAddExerciseModal()">+ Log Exercise</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Activity Name</th><th>Type</th><th>Duration</th><th>Calories Burned</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="exerciseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `);
+
+  // REPORTS
+  html += pageWrap('reports', `
+    <h1>Reports & Insights</h1>
+    <div class="insight-alert info">
+      <span>ℹ️ <b>HbA1c Estimate:</b> Based on sugar levels, estimated A1C is <b>6.1%</b> (Excellent Control).</span>
+    </div>
+    <div class="grid grid-2" style="margin-top:18px;">
+      <div class="card"><h3>Monthly Sugar Average</h3><div class="chart-wrap"><canvas id="reportBar"></canvas></div></div>
+      <div class="card"><h3>Adherence Overview</h3><div class="chart-wrap"><canvas id="reportRadar"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div><h3>Download Full Report</h3><p style="color:var(--sub);font-size:13px;">Export patient summary as PDF for clinical review.</p></div>
+      <button class="btn btn-primary" onclick="exportReportPDF()">⬇ Export PDF</button>
+    </div>
+  `);
+
+  // ABOUT
+  html += pageWrap('about', `
+    <h1>About DiabetesCare 360</h1>
+    <div class="card" style="margin-top:18px;">
+      <p style="color:var(--sub);line-height:1.7;">DiabetesCare 360 is a unified platform designed to help clinics, caregivers and patients manage diabetes care collaboratively — combining real-time glucose tracking, medication scheduling, appointment coordination and personalized diet & exercise plans in one place. This build is a frontend showcase demonstrating the interface and interactions; connect it to a backend and auth provider to go live.</p>
+    </div>
+    <div class="grid grid-3" style="margin-top:18px;">
+      <div class="card"><h3>🎯 Mission</h3><p style="color:var(--sub);margin-top:6px;">Make daily diabetes management simple, visible and proactive.</p></div>
+      <div class="card"><h3>🔒 Privacy First</h3><p style="color:var(--sub);margin-top:6px;">Built with patient data protection as a core design principle.</p></div>
+      <div class="card"><h3>🤝 Built for Teams</h3><p style="color:var(--sub);margin-top:6px;">Designed for clinicians, caregivers and patients to collaborate.</p></div>
+    </div>
+  `);
+
+  // CONTACT
+  html += pageWrap('contact', `
+    <h1>Contact Us</h1>
+    <div class="grid grid-2" style="margin-top:18px;">
+      <div class="card">
+        <div class="form-grid">
+          <div><label>Full Name</label><input placeholder="Your name" id="contactName"></div>
+          <div><label>Email</label><input type="email" placeholder="you@example.com" id="contactEmail"></div>
+        </div>
+        <div style="margin-top:14px;"><label>Message</label><textarea rows="5" placeholder="How can we help?" id="contactMessage"></textarea></div>
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="sendContactMessage()">Send Message</button>
+      </div>
+      <div class="card">
+        <h3>Reach Us</h3>
+        <p style="color:var(--sub);margin-top:10px;">📍 Wardha, Maharashtra, India</p>
+        <p style="color:var(--sub);margin-top:6px;">✉️ support@diabetescare360.demo</p>
+        <p style="color:var(--sub);margin-top:6px;">📞 +91 90000 00000</p>
+      </div>
+    </div>
+  `);
+
+  // LOGIN
+  html += pageWrap('login', `
+    <div class="login-wrap">
+      <h1 style="margin-bottom:16px;">Welcome Back</h1>
+      <div class="card">
+        <label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com">
+        <label style="margin-top:12px;">Password</label><input type="password" id="loginPass" placeholder="••••••••">
+        <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="doLogin()">Login</button>
+        <p style="color:var(--sub);font-size:13px;margin-top:14px;text-align:center;">Demo only — any credentials work.</p>
+      </div>
+    </div>
+  `);
+
+  main.innerHTML = html;
+}
+
+/* ---------------- Render dynamic tables / structures ---------------- */
+function fillPatients(filter=''){
+  const tbody = document.querySelector('#patientTable tbody');
+  const rows = patients.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase()));
+  tbody.innerHTML = rows.map((p, index)=>{
+    const pill = p.sugar <= 120 ? 'green' : p.sugar <= 165 ? 'amber' : 'red';
+    const status = p.sugar <= 120 ? 'Stable' : p.sugar <= 165 ? 'Watch' : 'High Risk';
+    return `<tr>
+      <td><b>${p.name}</b></td>
+      <td>${p.age}</td>
+      <td>${p.type}</td>
+      <td><b>${p.sugar}</b> mg/dL</td>
+      <td><span class="pill ${pill}">${status}</span></td>
+      <td>${p.contact}</td>
+      <td>
+        <button class="btn btn-outline" style="color:var(--blue);border-color:var(--blue);padding:6px 12px;margin-right:6px;" onclick="viewPatientProfile(${index})">Profile</button>
+        <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger);padding:6px 12px;" onclick="deletePatient(${index})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function fillMeds(){
+  document.getElementById('medList').innerHTML = meds.map((m,i)=>`
+    <div class="card med-card">
+      <div class="med-left"><span class="med-dot" style="background:${m.color}"></span>
+        <div><b>${m.name}</b><div style="color:var(--sub);font-size:13px;">Scheduled: ${m.time}</div></div>
+      </div>
+      <div style="display:flex; align-items:center; gap: 12px;">
+        <button class="toggle ${m.on?'on':''}" onclick="toggleMed(${i}, this)"><span class="knob"></span></button>
+        <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger);padding:6px 10px;" onclick="deleteMed(${i})">×</button>
+      </div>
+    </div>`).join('');
+}
+function toggleMed(i, el){
+  meds[i].on = !meds[i].on;
+  el.classList.toggle('on');
+  notify(meds[i].name, meds[i].on ? 'Reminder turned on.' : 'Reminder turned off.');
+}
+
+function fillAppts(){
+  const list = document.getElementById('apptList');
+  if(!list) return;
+  list.innerHTML = appts.map((a, i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+      <div><b>${a.doc}</b><div style="color:var(--sub);font-size:13px;">${formatDateString(a.date)} · ${a.time}</div></div>
+      <div style="display:flex; align-items:center; gap: 8px;">
+        <span class="pill green">${a.type}</span>
+        <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger);padding:4px 8px;" onclick="deleteAppt(${i})">Cancel</button>
+      </div>
+    </div>`).join('');
+}
+
+function fillDiet(){
+  const diet = [
+    {t:'Breakfast (Recommended)',v:'Vegetable oats, boiled egg whites or chia seed pudding + green tea'},
+    {t:'Lunch (Low GI)',v:'2 multigrain rotis, dal or paneer sabzi, spinach salad, curd'},
+    {t:'Dinner (Light & Lean)',v:'Grilled tofu/chicken/fish, steamed broccoli, clear soup'},
+  ];
+  document.getElementById('dietPanel').innerHTML = diet.map(d=>`<div class="card"><h3>${d.t}</h3><p style="color:var(--sub);margin-top:8px;">${d.v}</p></div>`).join('');
+  fillExerciseTable();
+}
+
+function fillExerciseTable(){
+  const tbody = document.getElementById('exerciseTableBody');
+  if(!tbody) return;
+  tbody.innerHTML = exerciseLog.map((ex, i)=>`
+    <tr>
+      <td><b>${ex.name}</b></td>
+      <td>${ex.type}</td>
+      <td>${ex.duration}</td>
+      <td>${ex.cal} kcal</td>
+      <td><span class="pill ${ex.status==='Completed'?'green':'amber'}">${ex.status}</span></td>
+      <td>
+        ${ex.status==='Pending'?`<button class="btn btn-outline" style="color:var(--green);border-color:var(--green);padding:4px 8px;" onclick="completeExercise(${i})">Complete</button>`:'✓ Done'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ---------------- Interactions & Features ---------------- */
+function showAddPatientModal(){
+  const bodyHTML = `
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div><label>Name</label><input type="text" id="addPatName" placeholder="e.g. John Doe"></div>
+      <div><label>Age</label><input type="number" id="addPatAge" placeholder="e.g. 45"></div>
+      <div><label>Type</label><select id="addPatType"><option>Type 1</option><option>Type 2</option><option>Gestational</option></select></div>
+      <div><label>Sugar Level (mg/dL)</label><input type="number" id="addPatSugar" placeholder="e.g. 120"></div>
+      <div><label>Contact Number</label><input type="text" id="addPatContact" placeholder="e.g. +91 99xxxxxxxx"></div>
+      <button class="btn btn-primary" onclick="savePatient()" style="margin-top:10px;">Save Patient</button>
+    </div>
+  `;
+  openModal("Add New Patient", bodyHTML);
+}
+
+function savePatient(){
+  const name = document.getElementById('addPatName').value;
+  const age = parseInt(document.getElementById('addPatAge').value);
+  const type = document.getElementById('addPatType').value;
+  const sugar = parseInt(document.getElementById('addPatSugar').value);
+  const contact = document.getElementById('addPatContact').value;
+
+  if(!name || isNaN(age) || isNaN(sugar) || !contact){
+    notify("Error", "Please fill in all details correctly.");
+    return;
+  }
+
+  patients.push({name, age, type, sugar, status: sugar <= 120 ? 'Stable' : sugar <= 165 ? 'Watch' : 'High Risk', contact});
+  fillPatients();
+  updateDashboardCounts();
+  closeModal();
+  notify("Success", "Patient profile created.");
+}
+
+function deletePatient(index){
+  const name = patients[index].name;
+  patients.splice(index, 1);
+  fillPatients();
+  updateDashboardCounts();
+  notify("Removed", `${name} removed from registry.`);
+}
+
+function viewPatientProfile(index){
+  const p = patients[index];
+  const profileHTML = `
+    <div style="line-height: 1.8;">
+      <p><b>Age:</b> ${p.age}</p>
+      <p><b>Diagnosis Type:</b> ${p.type}</p>
+      <p><b>Latest Sugar Level:</b> ${p.sugar} mg/dL</p>
+      <p><b>Contact Info:</b> ${p.contact}</p>
+      <p><b>Status Classification:</b> <span class="pill ${p.sugar <= 120 ? 'green' : p.sugar <= 165 ? 'amber' : 'red'}">${p.sugar <= 120 ? 'Stable' : p.sugar <= 165 ? 'Watch' : 'High Risk'}</span></p>
+      <hr style="margin:14px 0;">
+      <h4>Intervention Protocol</h4>
+      <p style="color:var(--sub);font-size:13px;">${p.sugar > 165 ? "Requires immediate dietitian review and daily insulin level monitoring." : "Maintain normal low GI meal plans and weekly monitoring schedule."}</p>
+    </div>
+  `;
+  openModal(`${p.name} Profile`, profileHTML);
+}
+
+function showAddMedModal(){
+  const bodyHTML = `
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div><label>Medication Name</label><input type="text" id="addMedName" placeholder="e.g. Metformin 500mg"></div>
+      <div><label>Time</label><input type="time" id="addMedTime"></div>
+      <div><label>Category Color Indicator</label><select id="addMedColor"><option value="#1d6fe0">Blue (Oral Antidiabetics)</option><option value="#12b76a">Green (Insulins)</option><option value="#e0a11d">Orange (Vitamins/Other)</option></select></div>
+      <button class="btn btn-primary" onclick="saveMed()" style="margin-top:10px;">Save Medication</button>
+    </div>
+  `;
+  openModal("Add Medication Schedule", bodyHTML);
+}
+
+function saveMed(){
+  const name = document.getElementById('addMedName').value;
+  const timeRaw = document.getElementById('addMedTime').value;
+  const color = document.getElementById('addMedColor').value;
+
+  if(!name || !timeRaw){
+    notify("Error", "Please input both name and time.");
+    return;
+  }
+
+  // Format time (HH:MM) to (HH:MM AM/PM)
+  let [hours, minutes] = timeRaw.split(':');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  const timeFormatted = `${hours}:${minutes} ${ampm}`;
+
+  meds.push({name, time: timeFormatted, color, on: true});
+  fillMeds();
+  updateDashboardCounts();
+  closeModal();
+  notify("Added", `${name} reminder created.`);
+}
+
+function deleteMed(index){
+  const name = meds[index].name;
+  meds.splice(index, 1);
+  fillMeds();
+  updateDashboardCounts();
+  notify("Removed", `${name} schedule deleted.`);
+}
+
+function bookAppt(){
+  const doc = document.getElementById('apptDoc').value;
+  const date = document.getElementById('apptDate').value;
+  const time = document.getElementById('apptTime').value;
+  const type = document.getElementById('apptType').value || 'Follow-up';
+
+  if(!date || !time){
+    notify("Booking Error", "Please pick date and time.");
+    return;
+  }
+
+  appts.push({doc, date, time, type});
+  fillAppts();
+  updateDashboardCounts();
+  notify('Appointment Booked', `Slot with ${doc.split('·')[0]} confirmed.`);
+  document.getElementById('apptDate').value = '';
+  document.getElementById('apptTime').value = '';
+  document.getElementById('apptType').value = '';
+}
+
+function deleteAppt(index){
+  appts.splice(index, 1);
+  fillAppts();
+  updateDashboardCounts();
+  notify('Cancelled', 'Appointment cancelled successfully.');
+}
+
+function showAddExerciseModal(){
+  const bodyHTML = `
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div><label>Activity Name</label><input type="text" id="addExName" placeholder="e.g. Swimming"></div>
+      <div><label>Type</label><select id="addExType"><option>Cardio</option><option>Strength</option><option>Flexibility</option></select></div>
+      <div><label>Duration (minutes)</label><input type="number" id="addExDur" placeholder="e.g. 30"></div>
+      <div><label>Est. Calories Burned</label><input type="number" id="addExCal" placeholder="e.g. 200"></div>
+      <button class="btn btn-primary" onclick="saveExercise()" style="margin-top:10px;">Log Exercise</button>
+    </div>
+  `;
+  openModal("Add Exercise Log", bodyHTML);
+}
+
+function saveExercise(){
+  const name = document.getElementById('addExName').value;
+  const type = document.getElementById('addExType').value;
+  const duration = document.getElementById('addExDur').value;
+  const cal = parseInt(document.getElementById('addExCal').value);
+
+  if(!name || !duration || isNaN(cal)){
+    notify("Error", "Please input correct details.");
+    return;
+  }
+
+  exerciseLog.push({name, type, duration: `${duration} min`, status: "Completed", cal});
+  fillExerciseTable();
+  closeModal();
+  notify("Success", "Exercise tracked.");
+}
+
+function completeExercise(index){
+  exerciseLog[index].status = "Completed";
+  fillExerciseTable();
+  notify("Done", "Exercise marked completed!");
+}
+
+function logSugar(){
+  const val = parseInt(document.getElementById('sugarInput').value);
+  const type = document.getElementById('sugarTimeType').value;
+  if(!val){ notify('Missing value','Please enter a reading before saving.'); return; }
+  
+  notify('Reading saved', `${val} mg/dL logged (${type}).`);
+  sugarLog.push({d: new Date().toLocaleDateString('en-US', {weekday:'short'}), v: val});
+  if(sugarLog.length > 7) sugarLog.shift();
+  
+  document.getElementById('sugarInput').value='';
+  renderSugarChart();
+  updateDashboardCounts();
+}
+
+function updateDashboardCounts(){
+  const avg = Math.round(sugarLog.reduce((acc, curr)=> acc + curr.v, 0) / sugarLog.length);
+  const avgEl = document.getElementById('dashAvgSugar');
+  if(avgEl) avgEl.textContent = `${avg} mg/dL`;
+  
+  const countEl = document.getElementById('dashPatientCount');
+  if(countEl) countEl.textContent = patients.length;
+  
+  const nextApptEl = document.getElementById('dashNextAppt');
+  if(nextApptEl) nextApptEl.textContent = appts.length;
+
+  const apptLabel = document.getElementById('dashApptLabel');
+  if(apptLabel) {
+    if (appts.length > 0) {
+      const earliest = appts[0];
+      apptLabel.textContent = `Next: ${formatDateString(earliest.date)}`;
+    } else {
+      apptLabel.textContent = "No pending slots";
+    }
+  }
+
+  // Update dynamic Doughnut ratios
+  if(chartRefs['dashDoughnut']){
+    let stable = 0, watch = 0, critical = 0;
+    patients.forEach(p => {
+      if (p.sugar <= 120) stable++;
+      else if (p.sugar <= 165) watch++;
+      else critical++;
+    });
+    chartRefs['dashDoughnut'].data.datasets[0].data = [stable, watch, critical];
+    chartRefs['dashDoughnut'].update();
+  }
+}
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value || 'demo user';
+  notify('Login successful', `Welcome back, ${email}.`);
+  goTo('dashboard');
+}
+
+function sendContactMessage(){
+  const name = document.getElementById('contactName').value;
+  const email = document.getElementById('contactEmail').value;
+  const msg = document.getElementById('contactMessage').value;
+  if(!name || !email || !msg){
+    notify("Error", "Please fill in all contact fields.");
+    return;
+  }
+  notify('Message sent', "We'll get back to you within 24 hours.");
+  document.getElementById('contactName').value = '';
+  document.getElementById('contactEmail').value = '';
+  document.getElementById('contactMessage').value = '';
+}
+
+function exportReportPDF(){
+  notify('Generating Report', 'Building clinical PDF...');
+  setTimeout(()=>{
+    notify('Report Ready', 'Clinical document downloaded successfully.');
+  }, 1000);
+}
+
+function notify(title, msg){
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = `<b>${title}</b><div style="color:var(--sub);margin-top:4px;">${msg}</div>`;
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+
+/* ---------------- Notifications Bell Panel ---------------- */
+function buildNotifList(){
+  const unreadCount = notifications.filter(n=>!n.read).length;
+  document.getElementById('notifCount').textContent = unreadCount;
+  document.getElementById('notifCount').style.display = unreadCount > 0 ? 'inline-block' : 'none';
+}
+
+/* ---------------- Utilities ---------------- */
+function formatDateString(dateStr){
+  if(!dateStr) return '';
+  const d = new Date(dateStr);
+  if(isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+}
+
+/* ---------------- Charts ---------------- */
+let chartRefs = {};
+function themeColors(){
+  const dark = document.body.dataset.theme==='dark';
+  return { text: dark?'#eaf2f9':'#0f2137', grid: dark?'#1c3247':'#e6edf3' };
+}
+function destroy(id){ if(chartRefs[id]){ chartRefs[id].destroy(); delete chartRefs[id]; } }
+
+function renderDashCharts(){
+  const c = themeColors();
+  destroy('dashLine');
+  const ctxLine = document.getElementById('dashLineChart');
+  if(ctxLine){
+    chartRefs['dashLine'] = new Chart(ctxLine, {
+      type:'line',
+      data:{ labels:sugarLog.map(s=>s.d), datasets:[{label:'Blood Sugar (mg/dL)', data:sugarLog.map(s=>s.v), borderColor:'#1d6fe0', backgroundColor:'rgba(29,111,224,.15)', tension:.4, fill:true}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:c.text}}}, scales:{x:{ticks:{color:c.text},grid:{color:c.grid}},y:{ticks:{color:c.text},grid:{color:c.grid}}}}
+    });
+  }
+  destroy('dashDoughnut');
+  const ctxDoughnut = document.getElementById('dashDoughnut');
+  if(ctxDoughnut){
+    let stable = 0, watch = 0, critical = 0;
+    patients.forEach(p => {
+      if (p.sugar <= 120) stable++;
+      else if (p.sugar <= 165) watch++;
+      else critical++;
+    });
+    chartRefs['dashDoughnut'] = new Chart(ctxDoughnut, {
+      type:'doughnut',
+      data:{labels:['Stable','Watch','High Risk'], datasets:[{data:[stable,watch,critical], backgroundColor:['#12b76a','#e0a11d','#e34141']}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:c.text}}}}
+    });
+  }
+}
+
+function renderSugarChart(){
+  const c = themeColors();
+  destroy('sugar');
+  const ctxSugar = document.getElementById('sugarChart');
+  if(ctxSugar){
+    chartRefs['sugar'] = new Chart(ctxSugar, {
+      type:'bar',
+      data:{labels:sugarLog.map(s=>s.d), datasets:[{label:'mg/dL', data:sugarLog.map(s=>s.v), backgroundColor:'#12b76a', borderRadius:6}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:c.text}}}, scales:{x:{ticks:{color:c.text},grid:{color:c.grid}},y:{ticks:{color:c.text},grid:{color:c.grid}}}}
+    });
+  }
+}
+
+function renderReportCharts(){
+  const c = themeColors();
+  destroy('repBar');
+  const ctxRepBar = document.getElementById('reportBar');
+  if(ctxRepBar){
+    chartRefs['repBar'] = new Chart(ctxRepBar, {
+      type:'bar',
+      data:{labels:['Mar','Apr','May','Jun','Jul'], datasets:[{label:'Avg mg/dL', data:[135,129,140,122,128], backgroundColor:'#1d6fe0', borderRadius:6}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:c.text}}}, scales:{x:{ticks:{color:c.text},grid:{color:c.grid}},y:{ticks:{color:c.text},grid:{color:c.grid}}}}
+    });
+  }
+  destroy('repRadar');
+  const ctxRepRadar = document.getElementById('reportRadar');
+  if(ctxRepRadar){
+    chartRefs['repRadar'] = new Chart(ctxRepRadar, {
+      type:'radar',
+      data:{labels:['Diet','Exercise','Medication','Sleep','Checkups'], datasets:[{label:'Adherence %', data:[85,70,96,75,90], backgroundColor:'rgba(18,183,106,.25)', borderColor:'#12b76a'}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:c.text}}}, scales:{r:{ticks:{color:c.text, backdropColor:'transparent'}, grid:{color:c.grid}, angleLines:{color:c.grid}}}}
+    });
+  }
+}
+
+/* ---------------- Init ---------------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildNav();
+  renderPages();
+  fillPatients(); fillMeds(); fillAppts(); fillDiet(); buildNotifList();
+  goTo('home');
+
+  document.getElementById('patientSearch').addEventListener('input', e=>fillPatients(e.target.value));
+  document.getElementById('hamburger').addEventListener('click', ()=>document.getElementById('navMenu').classList.toggle('open'));
+  
+  document.getElementById('notifBtn').addEventListener('click', ()=>{ 
+    if (notifications.length > 0) {
+      const notifHTML = `<div style="display:flex; flex-direction:column; gap:10px;">
+        ${notifications.map(n=>`<div style="padding:10px; border-bottom:1px solid var(--border); font-size:13px; color:var(--text);">${n.text}</div>`).join('')}
+        <button class="btn btn-primary" onclick="notifications.length=0; buildNotifList(); closeModal(); notify('Cleared', 'All notifications cleared.');" style="margin-top:8px;">Clear All</button>
+      </div>`;
+      openModal("Notifications", notifHTML);
+    } else {
+      notify('Notifications', 'No unread notifications.');
+    }
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', ()=>{
+    const isDark = document.body.dataset.theme==='dark';
+    document.body.dataset.theme = isDark?'light':'dark';
+    document.getElementById('themeBtn').textContent = isDark?'🌙':'☀️';
+    Object.keys(chartRefs).forEach(k=>{ 
+      if(k==='dashLine'||k==='dashDoughnut') renderDashCharts(); 
+      if(k==='sugar') renderSugarChart();
+      if(k==='repBar'||k==='repRadar') renderReportCharts();
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = btn.dataset.tab;
+      document.getElementById('dietPanel').style.display = t==='diet'?'grid':'none';
+      document.getElementById('exercisePanel').style.display = t==='exercise'?'grid':'none';
+    });
+  });
+});
+</script>
+</body>
+</html>
