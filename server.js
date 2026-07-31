@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 8080;
+const DB_FILE = path.join(__dirname, 'db.json');
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -14,7 +15,8 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-let db = {
+// Initial Seed Database
+const initialDb = {
   patients: [
     { id: 1, name: 'Ananya Rao', age: 52, type: 'Type 2', sugar: 142, status: 'stable', contact: '+91 98xxxxx210', lastVisit: '2026-07-28', a1c: 6.8 },
     { id: 2, name: 'Rakesh Mehta', age: 61, type: 'Type 2', sugar: 198, status: 'critical', contact: '+91 98xxxxx884', lastVisit: '2026-07-30', a1c: 8.2 },
@@ -48,6 +50,30 @@ let db = {
   ]
 };
 
+// Load database from file or initialize
+function loadDatabase() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const data = fs.readFileSync(DB_FILE, 'utf-8');
+      return JSON.parse(data);
+    }
+  } catch (err) {
+    console.error('Error reading db.json:', err);
+  }
+  saveDatabase(initialDb);
+  return initialDb;
+}
+
+function saveDatabase(data) {
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Error saving db.json:', err);
+  }
+}
+
+let db = loadDatabase();
+
 const server = http.createServer((req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
   const pathname = parsedUrl.pathname;
@@ -63,7 +89,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // --- API Endpoints ---
+  // --- REST API Endpoints ---
   if (pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
 
@@ -85,6 +111,7 @@ const server = http.createServer((req, res) => {
           a1c: sugar > 160 ? 7.8 : sugar > 130 ? 6.9 : 5.8
         };
         db.patients.push(newPatient);
+        saveDatabase(db);
         res.writeHead(201);
         res.end(JSON.stringify(newPatient));
       });
@@ -93,6 +120,7 @@ const server = http.createServer((req, res) => {
     if (pathname.startsWith('/api/patients/') && req.method === 'DELETE') {
       const id = parseInt(pathname.split('/')[3]);
       db.patients = db.patients.filter(p => p.id !== id);
+      saveDatabase(db);
       res.writeHead(200);
       return res.end(JSON.stringify({ message: 'Patient removed', id }));
     }
@@ -112,6 +140,7 @@ const server = http.createServer((req, res) => {
           color: category === 'Insulin' ? '#00C853' : '#0066FF', taken: false
         };
         db.medications.push(newMed);
+        saveDatabase(db);
         res.writeHead(201);
         res.end(JSON.stringify(newMed));
       });
@@ -122,6 +151,7 @@ const server = http.createServer((req, res) => {
       const med = db.medications.find(m => m.id === id);
       if (med) {
         med.taken = !med.taken;
+        saveDatabase(db);
         res.writeHead(200);
         return res.end(JSON.stringify(med));
       }
@@ -129,6 +159,7 @@ const server = http.createServer((req, res) => {
     if (pathname.startsWith('/api/medications/') && req.method === 'DELETE') {
       const id = parseInt(pathname.split('/')[3]);
       db.medications = db.medications.filter(m => m.id !== id);
+      saveDatabase(db);
       res.writeHead(200);
       return res.end(JSON.stringify({ message: 'Medication deleted', id }));
     }
@@ -145,6 +176,7 @@ const server = http.createServer((req, res) => {
         const { doc, date, time, type } = JSON.parse(body || '{}');
         const newAppt = { id: Date.now(), doc, date, time, type: type || 'Follow-up' };
         db.appointments.push(newAppt);
+        saveDatabase(db);
         res.writeHead(201);
         res.end(JSON.stringify(newAppt));
       });
@@ -153,6 +185,7 @@ const server = http.createServer((req, res) => {
     if (pathname.startsWith('/api/appointments/') && req.method === 'DELETE') {
       const id = parseInt(pathname.split('/')[3]);
       db.appointments = db.appointments.filter(a => a.id !== id);
+      saveDatabase(db);
       res.writeHead(200);
       return res.end(JSON.stringify({ message: 'Appointment cancelled', id }));
     }
@@ -171,6 +204,7 @@ const server = http.createServer((req, res) => {
         const newLog = { id: Date.now(), day: days[new Date().getDay()], val: parseInt(val), type: type || 'Fasting' };
         db.sugarLog.push(newLog);
         if (db.sugarLog.length > 7) db.sugarLog.shift();
+        saveDatabase(db);
         res.writeHead(201);
         res.end(JSON.stringify(newLog));
       });
@@ -192,6 +226,7 @@ const server = http.createServer((req, res) => {
           icon: type === 'Cardio' ? '🏃' : type === 'Strength' ? '💪' : '🧘', completed: true
         };
         db.exercises.push(newEx);
+        saveDatabase(db);
         res.writeHead(201);
         res.end(JSON.stringify(newEx));
       });
@@ -202,6 +237,7 @@ const server = http.createServer((req, res) => {
       const ex = db.exercises.find(e => e.id === id);
       if (ex) {
         ex.completed = true;
+        saveDatabase(db);
         res.writeHead(200);
         return res.end(JSON.stringify(ex));
       }
