@@ -57,12 +57,43 @@
       if (apptsRes.ok) state.appointments = await apptsRes.json();
       if (sugarRes.ok) state.sugarLog = await sugarRes.json();
       if (exRes.ok) state.exercises = await exRes.json();
-
+    } catch (err) {
+      console.warn('Backend API not available, loading fallback data', err);
+    } finally {
+      // Ensure fallback data is present if empty
+      if (!state.patients.length) {
+        state.patients = [
+          { id: 1, name: 'Ananya Rao', age: 52, type: 'Type 2', sugar: 142, status: 'stable', contact: '+91 98xxxxx210', lastVisit: '2026-07-28', a1c: 6.8 },
+          { id: 2, name: 'Rakesh Mehta', age: 61, type: 'Type 2', sugar: 198, status: 'critical', contact: '+91 98xxxxx884', lastVisit: '2026-07-30', a1c: 8.2 },
+          { id: 3, name: 'Sara Iqbal', age: 34, type: 'Type 1', sugar: 110, status: 'stable', contact: '+91 90xxxxx112', lastVisit: '2026-07-25', a1c: 5.9 }
+        ];
+      }
+      if (!state.medications.length) {
+        state.medications = [
+          { id: 1, name: 'Metformin 500mg', dosage: '1 tablet', time: '08:00 AM', category: 'Oral', color: '#0066FF', taken: true },
+          { id: 2, name: 'Insulin Glargine', dosage: '20 units', time: '09:00 PM', category: 'Insulin', color: '#00C853', taken: false }
+        ];
+      }
+      if (!state.appointments.length) {
+        state.appointments = [
+          { id: 1, doc: 'Dr. Kavita Nair · Endocrinologist', date: '2026-08-04', time: '10:30 AM', type: 'Follow-up' }
+        ];
+      }
+      if (!state.sugarLog.length) {
+        state.sugarLog = [
+          { day: 'Mon', val: 118 }, { day: 'Tue', val: 132 }, { day: 'Wed', val: 105 },
+          { day: 'Thu', val: 150 }, { day: 'Fri', val: 128 }, { day: 'Sat', val: 112 }, { day: 'Sun', val: 121 }
+        ];
+      }
+      if (!state.exercises.length) {
+        state.exercises = [
+          { id: 1, name: 'Morning Walk', duration: '30 min', cal: 150, type: 'Cardio', icon: '🚶', completed: true }
+        ];
+      }
       renderAllComponents();
       refreshActiveCharts();
-    } catch (err) {
-      console.warn('API Connection offline or running static mode, falling back to cached state', err);
     }
+  }
   }
 
   function renderAllComponents() {
